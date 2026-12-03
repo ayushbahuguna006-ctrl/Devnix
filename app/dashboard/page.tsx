@@ -13,11 +13,11 @@ export default function DashboardPage() {
 
       
       <div>
-        <h1 className="text-2xl text-white font-bold md:text-start text-center">
+        <h1 className="text-2xl text-white font-bold  text-center">
           Dashboard
         </h1>
 
-        <p className="mt-1 text-xl text-white">
+        <p className="mt-1 text-xl text-white text-center">
           Welcome back! Here's your development overview.
         </p>
       </div>
