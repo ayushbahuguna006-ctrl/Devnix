@@ -23,7 +23,7 @@ export default function Sidebar() {
       
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed left-4 top-4 z-[60] rounded-lg p-2 text-black hover:bg-white/10 md:hidden"
+        className="fixed left-4 top-4 z-[60] rounded-lg p-2 text-white hover:bg-white/10 md:hidden"
         aria-label="Toggle sidebar"
       >
         {isOpen ? "" : <Menu  size={22} />}
