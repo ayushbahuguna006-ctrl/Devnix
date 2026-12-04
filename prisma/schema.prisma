@@ -11,3 +11,119 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+
+  accounts      Account[]
+  repositories  Repository[]
+  conversations Conversation[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Repository {
+  id           String   @id @default(cuid())
+  userId       String
+
+  githubRepoId String
+  name         String
+  fullName     String
+  description  String?  @db.Text
+  url          String
+  isPrivate    Boolean  @default(false)
+  analyses     Analysis[]
+conversations  Conversation[]
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, githubRepoId])
+}
+enum AnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Analysis {
+  id           String         @id @default(cuid())
+  repositoryId String
+
+  commitSha    String
+  status       AnalysisStatus @default(PENDING)
+
+  summary      String?        @db.Text
+  techStack    Json?
+  structure    Json?
+  error        String?        @db.Text
+
+  repository   Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime       @default(now())
+  completedAt  DateTime?
+
+  @@index([repositoryId, createdAt])
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+model Conversation {
+  id           String   @id @default(cuid())
+  userId       String
+  repositoryId String
+
+  title        String?
+
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  messages     Message[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  content        String      @db.Text
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}
